@@ -1,265 +1,53 @@
 (() => {
-  "use strict";
-  const welcome = document.getElementById("welcome");
-  const reveal = document.getElementById("revealScreen");
-  const canvas = document.getElementById("heartCanvas");
-  const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
-  const field = document.querySelector(".petal-field");
-  const TAU = Math.PI * 2;
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  let width = 0, height = 0, dpr = 1;
-  let particles = [], sprites = [];
-  let started = false, paused = false, raf = 0, formedAt = 0;
-
-  function makeWordSprite(color, glow) {
-    const sprite = document.createElement("canvas");
-    sprite.width = 184;
-    sprite.height = 52;
-    const sctx = sprite.getContext("2d");
-    sctx.clearRect(0, 0, sprite.width, sprite.height);
-    sctx.textAlign = "center";
-    sctx.textBaseline = "middle";
-    sctx.font = "italic 31px Georgia, 'Times New Roman', serif";
-    sctx.shadowColor = glow;
-    sctx.shadowBlur = 12;
-    const grad = sctx.createLinearGradient(24, 8, 160, 44);
-    grad.addColorStop(0, "#fff1ff");
-    grad.addColorStop(.45, color);
-    grad.addColorStop(1, "#c57aff");
-    sctx.fillStyle = grad;
-    sctx.fillText("Daniela", 92, 27);
-    return sprite;
-  }
-
-  function heartPoint(t) {
-    const sn = Math.sin(t), cs = Math.cos(t);
-    return {
-      x: 16 * sn * sn * sn / 18,
-      y: -(13 * cs - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) / 18
-    };
-  }
-
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    width = rect.width;
-    height = rect.height;
-    const mobile = width < 700;
-    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.55);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    makeParticles();
-    if (started && !paused) formedAt = performance.now();
-  }
-
-  function makeParticles() {
-    const count = Math.max(280, Math.min(460, Math.round(width * height / 360)));
-    const spread = Math.max(width, height);
-    particles = new Array(count);
-    for (let i = 0; i < count; i++) {
-      const t = Math.random() * TAU;
-      const edge = heartPoint(t);
-      const fill = Math.sqrt(Math.random()) * .985;
-      const depth = Math.sqrt(Math.max(.08, 1 - fill * fill));
-      const angle = Math.random() * TAU;
-      const distance = spread * (.46 + Math.random() * .42);
-      particles[i] = {
-        x0: Math.cos(angle) * distance,
-        y0: Math.sin(angle) * distance * .78,
-        z0: (Math.random() - .5) * 260,
-        tx: edge.x * fill * 150,
-        ty: edge.y * fill * 190,
-        tz: (Math.random() - .5) * 78 * depth,
-        phase: Math.random() * TAU,
-        angle,
-        delay: Math.random() * .82,
-        w: 43 + Math.random() * 19,
-        h: 12 + Math.random() * 5,
-        alpha: .66 + Math.random() * .34,
-        sprite: i % 3
-      };
-    }
-  }
-
-  function drawHalo(scale, pulse) {
-    const radius = Math.min(width, height) * .38;
-    const halo = ctx.createRadialGradient(width/2, height*.51, 3, width/2, height*.51, radius);
-    halo.addColorStop(0, "rgba(196,76,255," + (.16 + pulse*.08) + ")");
-    halo.addColorStop(.48, "rgba(131,42,202,.09)");
-    halo.addColorStop(1, "rgba(131,42,202,0)");
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, width, height);
-  }
-
-  function drawOrbit(time) {
-    ctx.save();
-    ctx.translate(width/2, height*.51);
-    ctx.rotate(time * .12);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, Math.min(width*.43, 230), Math.min(height*.31, 170), -.24, 0, TAU);
-    ctx.strokeStyle = "rgba(217,139,255,.2)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 10]);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawHeartEdge(scale, rotY, rotX, time) {
-    const cy = Math.cos(rotY), sy = Math.sin(rotY);
-    const cx = Math.cos(rotX), sx = Math.sin(rotX);
-    ctx.beginPath();
-    for (let i = 0; i <= 96; i++) {
-      const point = heartPoint((i / 96) * TAU);
-      const x = point.x * 150, y = point.y * 190, z = 0;
-      const rx = x * cy - z * sy;
-      const rz = x * sy + z * cy;
-      const ry = y * cx - rz * sx;
-      const rz2 = y * sx + rz * cx;
-      const perspective = 510 / (510 + rz2);
-      const px = width/2 + rx * scale * perspective;
-      const py = height*.51 + ry * scale * perspective;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    const edge = ctx.createLinearGradient(width*.25, height*.25, width*.76, height*.8);
-    edge.addColorStop(0, "rgba(255,207,255,.12)");
-    edge.addColorStop(.45, "rgba(250,139,255,.78)");
-    edge.addColorStop(1, "rgba(173,85,255,.3)");
-    ctx.strokeStyle = edge;
-    ctx.lineWidth = 1.35;
-    ctx.globalAlpha = .62 + Math.sin(time*2)*.09;
-    ctx.shadowColor = "#d95cff";
-    ctx.shadowBlur = 17;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 1;
-  }
-
-  function drawParticles(time, scale, rotY, rotX, formation) {
-    const cy = Math.cos(rotY), sy = Math.sin(rotY);
-    const cx = Math.cos(rotX), sx = Math.sin(rotX);
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      const local = Math.max(0, Math.min(1, (time - p.delay) / 3.05));
-      const eased = local * local * (3 - 2 * local);
-      const swirl = (1 - eased) * (34 + Math.max(width, height) * .035);
-      const spin = p.angle + time * (1.65 + p.phase*.04);
-      const float = Math.sin(time*1.65 + p.phase) * (1.2 * eased);
-      const x = p.x0 + (p.tx - p.x0) * eased + Math.cos(spin) * swirl;
-      const y = p.y0 + (p.ty - p.y0) * eased + Math.sin(spin) * swirl + float;
-      const z = p.z0 + (p.tz - p.z0) * eased + Math.sin(spin*.72) * swirl*.22;
-
-      const rx = x * cy - z * sy;
-      const rz = x * sy + z * cy;
-      const ry = y * cx - rz * sx;
-      const rz2 = y * sx + rz * cx;
-      const perspective = 510 / (510 + rz2);
-      const px = width/2 + rx * scale * perspective;
-      const py = height*.51 + ry * scale * perspective;
-      const depth = Math.max(0, Math.min(1, (rz2 + 80) / 160));
-      const pulseSize = .96 + formation * .04;
-      const dw = p.w * scale * perspective * pulseSize;
-      const dh = p.h * scale * perspective * pulseSize;
-      ctx.globalAlpha = p.alpha * (.62 + depth*.32) * (.35 + eased*.65);
-      ctx.drawImage(sprites[p.sprite], px - dw/2, py - dh/2, dw, dh);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawSparkles(time, scale) {
-    for (let i = 0; i < 22; i++) {
-      const a = i * 2.399963;
-      const radius = Math.min(width, height) * (.34 + .035*Math.sin(time*.8 + i));
-      const x = width/2 + Math.cos(a + time*.045) * radius;
-      const y = height*.51 + Math.sin(a + time*.045) * radius * .78;
-      const twinkle = .28 + .55 * Math.pow((Math.sin(time*2.2 + i*1.7)+1)/2, 5);
-      ctx.globalAlpha = twinkle;
-      ctx.fillStyle = i%3 === 0 ? "#fff0ff" : "#d78bff";
-      ctx.beginPath();
-      ctx.arc(x, y, i%4===0 ? 1.8 : 1.05, 0, TAU);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function render(now) {
-    if (!started || paused) return;
-    const elapsed = (now - formedAt) / 1000;
-    const formation = Math.min(1, elapsed / 3.85);
-    const beatA = Math.pow(Math.max(0, Math.cos(elapsed * TAU * .94)), 12);
-    const beatB = .48 * Math.pow(Math.max(0, Math.cos((elapsed-.17) * TAU * .94)), 15);
-    const pulse = beatA + beatB;
-    const scale = Math.min(width/360, height/340) * 1.08 * (1 + .043*pulse);
-    const rotY = Math.sin(elapsed*.42) * .22;
-    const rotX = -.105 + Math.sin(elapsed*.3) * .035;
-
-    ctx.clearRect(0, 0, width, height);
-    drawHalo(scale, pulse);
-    drawOrbit(elapsed);
-    drawHeartEdge(scale, rotY, rotX, elapsed);
-    drawParticles(elapsed, scale, rotY, rotX, formation);
-    drawSparkles(elapsed, scale);
-    raf = requestAnimationFrame(render);
-  }
-
-  function begin() {
-    if (started) return;
-    started = true;
-    welcome.classList.add("leaving");
-    reveal.classList.add("active");
-    reveal.setAttribute("aria-hidden", "false");
-    window.setTimeout(() => {
-      welcome.style.display = "none";
-      resizeCanvas();
-      formedAt = performance.now();
-      raf = requestAnimationFrame(render);
-    }, prefersReducedMotion ? 80 : 420);
-  }
-
-  function replay() {
-    if (!started) return;
-    cancelAnimationFrame(raf);
-    makeParticles();
-    formedAt = performance.now();
-    paused = false;
-    raf = requestAnimationFrame(render);
-  }
-
-  document.getElementById("startButton").addEventListener("click", begin);
-  document.getElementById("replayButton").addEventListener("click", replay);
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      paused = true;
-      cancelAnimationFrame(raf);
-    } else if (started && paused) {
-      paused = false;
-      formedAt = performance.now() - 3850;
-      raf = requestAnimationFrame(render);
-    }
-  });
-
-  window.addEventListener("resize", () => {
-    if (!started) return;
-    resizeCanvas();
-  }, { passive: true });
-
-  const symbols = ["♡", "✧", "❀", "♥"];
-  for (let i = 0; i < 18; i++) {
-    const el = document.createElement("span");
-    el.textContent = symbols[i % symbols.length];
-    el.style.left = (Math.random()*100) + "%";
-    el.style.animationDelay = (-Math.random()*18) + "s";
-    el.style.animationDuration = (13 + Math.random()*14) + "s";
-    el.style.fontSize = (10 + Math.random()*10) + "px";
-    field.appendChild(el);
-  }
-
-  sprites = [
-    makeWordSprite("#ffb5ed", "#e45bff"),
-    makeWordSprite("#e3b4ff", "#ad5cff"),
-    makeWordSprite("#fff0ff", "#ed8cff")
-  ];
+"use strict";
+// Personaliza aquí los textos, preguntas y razones. No se inventan recuerdos reales.
+const chapters = [
+["El comienzo","Toda historia tiene un primer instante. Este espacio es para escribir cómo empezó la de ustedes y qué hizo que ese momento fuera especial."],
+["La primera sonrisa","Hay sonrisas que aparecen sin avisar y se quedan en la memoria mucho después de que termina el día."],
+["Lo que me llamó la atención","A veces es un detalle pequeño, una forma de hablar o simplemente esa manera tan tuya de ser."],
+["Pequeños momentos","No todo lo importante tiene que ser extraordinario. También se encuentra en las cosas sencillas que compartimos."],
+["Las conversaciones","Esas pláticas que empiezan con cualquier tema y, sin darnos cuenta, terminan siendo parte de nuestros recuerdos."],
+["Una razón para sonreír","Entre tantas cosas del día, siempre es bonito encontrar un motivo que te cambie el ánimo."],
+["Lo que admiro de ti","Tu manera de mirar el mundo, tus detalles y todas esas cualidades que te hacen ser tú."],
+["Nuestros recuerdos","Hay momentos que merecen quedarse guardados, como fotografías que uno vuelve a mirar con cariño."],
+["Lo que aprendí contigo","Cada persona deja algo bonito en nosotros. Esta parte es para recordar lo que tu presencia me ha enseñado."],
+["Si pudiera repetir un día","Hay días que uno quisiera volver a vivir, aunque fuera solamente por unos minutos más."],
+["Lo que no siempre digo","A veces cuesta encontrar las palabras, pero eso no hace menos importante todo lo que quisiera expresarte."],
+["Mis cinco razones","Cinco pequeñas razones para sonreír, aunque seguramente podría encontrar muchísimas más."],
+["Una promesa sencilla","Seguir cuidando los detalles, hablar con sinceridad y valorar lo bonito que compartimos."],
+["Lo que deseo para nosotros","Más risas, más recuerdos, más momentos tranquilos y muchas razones para sentirnos felices."],
+["Para siempre en mi recuerdo","No sé qué traerá cada día, pero sí sé que hay personas y momentos que se vuelven inolvidables."]
+];
+const reasons = [
+["Tu sonrisa","Porque tiene esa forma tan especial de hacer que un día común se sienta distinto."],
+["Tu manera de ser","Por esos detalles que te hacen única y que no necesitan explicación."],
+["Tu compañía","Porque hasta los momentos sencillos pueden sentirse especiales cuando los compartimos."],
+["Tu corazón","Por la ternura, la sensibilidad y lo bonito que hay en tu forma de tratar a los demás."],
+["Simplemente tú","Porque no necesito una lista perfecta para saber que eres alguien muy especial."]
+];
+const quiz = [
+{q:"¿Qué hace especial un momento juntos?",a:["Que sea perfecto","Que lo compartamos","Que dure muchas horas"],correct:1},
+{q:"¿Qué detalle merece guardarse?",a:["Una sonrisa sincera","Un día cualquiera sin hablar","Una lista de pendientes"],correct:0},
+{q:"¿Qué capítulo escribiríamos después?",a:["Uno que todavía no vivimos","El final de todo","Ninguno más"],correct:0}
+];
+const chapterList=document.getElementById("chapterList");
+const asideNumber=document.getElementById("asideNumber");
+const asideHint=document.getElementById("asideHint");
+chapters.forEach(([title,body],i)=>{
+ const item=document.createElement("article");item.className="chapter"+(i===0?" open":"");
+ const trigger=document.createElement("button");trigger.className="chapter-trigger";trigger.setAttribute("aria-expanded",i===0?"true":"false");
+ trigger.innerHTML='<span class="chapter-no">'+String(i+1).padStart(2,"0")+'</span><span class="chapter-title"></span><span class="chapter-plus">+</span>';
+ trigger.querySelector(".chapter-title").textContent=title;
+ const detail=document.createElement("div");detail.className="chapter-detail";const inner=document.createElement("div");const p=document.createElement("p");p.textContent=body;inner.appendChild(p);detail.appendChild(inner);item.append(trigger,detail);chapterList.appendChild(item);
+ trigger.addEventListener("click",()=>{const open=!item.classList.contains("open");chapterList.querySelectorAll(".chapter").forEach(c=>{c.classList.remove("open");c.querySelector("button").setAttribute("aria-expanded","false")});if(open){item.classList.add("open");trigger.setAttribute("aria-expanded","true");asideNumber.textContent=String(i+1).padStart(2,"0");asideHint.textContent=title+"\nUn pequeño capítulo para recordar."; }});
+});
+const reasonGrid=document.getElementById("reasonGrid");
+reasons.forEach(([title,body],i)=>{const card=document.createElement("button");card.className="reason-card";card.setAttribute("aria-label","Revelar razón "+(i+1));card.innerHTML='<span class="reason-inner"><span class="reason-face reason-front"><span class="reason-symbol">'+["♡","✿","✧","❀","♥"][i]+'</span><span class="reason-label">RAZÓN 0'+(i+1)+'</span><span class="reason-hint">Toca para descubrir</span></span><span class="reason-face reason-back"></span></span>';card.querySelector(".reason-back").textContent=body;card.addEventListener("click",()=>{card.classList.toggle("flipped");card.setAttribute("aria-pressed",card.classList.contains("flipped")?"true":"false")});reasonGrid.appendChild(card)});
+let qi=0,score=0,answered=false;
+const qCount=document.getElementById("quizCount"),qScore=document.getElementById("quizScore"),qProgress=document.getElementById("quizProgress"),qText=document.getElementById("quizQuestion"),qOptions=document.getElementById("quizOptions"),qFeedback=document.getElementById("quizFeedback"),next=document.getElementById("nextQuestion");
+function renderQuiz(){answered=false;const item=quiz[qi];qCount.textContent="PREGUNTA "+String(qi+1).padStart(2,"0")+" / "+String(quiz.length).padStart(2,"0");qScore.textContent=score+" PUNTOS";qProgress.style.width=((qi+1)/quiz.length*100)+"%";qText.textContent=item.q;qOptions.innerHTML="";qFeedback.textContent="";next.disabled=true;next.textContent=qi===quiz.length-1?"Ver resultado ↗":"Siguiente pregunta ↗";item.a.forEach((answer,index)=>{const b=document.createElement("button");b.className="quiz-option";b.textContent=answer;b.addEventListener("click",()=>{if(answered)return;answered=true;const correct=index===item.correct;if(correct){score++;b.classList.add("correct");qFeedback.textContent="¡Muy bien! Esa es la respuesta. ♡"}else{b.classList.add("wrong");qOptions.children[item.correct].classList.add("correct");qFeedback.textContent="La respuesta era: "+item.a[item.correct]+"."}Array.from(qOptions.children).forEach(x=>x.disabled=true);qScore.textContent=score+" PUNTOS";next.disabled=false});qOptions.appendChild(b)})}
+next.addEventListener("click",()=>{if(qi<quiz.length-1){qi++;renderQuiz()}else{qCount.textContent="¡JUEGO TERMINADO!";qText.textContent="Obtuviste "+score+" de "+quiz.length+" puntos.";qOptions.innerHTML="";qFeedback.textContent="Lo importante es seguir creando recuerdos bonitos. ♡";next.textContent="Volver a jugar ↻";next.disabled=false;next.onclick=()=>{qi=0;score=0;next.onclick=null;renderQuiz()}}});renderQuiz();
+const openLetter=document.getElementById("openLetter"),paper=document.getElementById("letterPaper");
+openLetter.addEventListener("click",()=>{paper.classList.add("visible");paper.setAttribute("aria-hidden","false");openLetter.textContent="Carta abierta ♡";paper.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})});
+document.getElementById("closeLetter").addEventListener("click",()=>{paper.classList.remove("visible");paper.setAttribute("aria-hidden","true");openLetter.textContent="Abrir mi carta ♡"});
 })();
