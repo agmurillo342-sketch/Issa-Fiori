@@ -1,21 +1,19 @@
-const menuButton = document.querySelector(".menu-toggle");
-const navigation = document.querySelector(".nav");
-
-if (menuButton && navigation) {
-  menuButton.addEventListener("click", () => {
-    const isOpen = navigation.classList.toggle("open");
-    menuButton.setAttribute("aria-expanded", String(isOpen));
-    menuButton.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
-  });
-
-  navigation.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      navigation.classList.remove("open");
-      menuButton.setAttribute("aria-expanded", "false");
-      menuButton.setAttribute("aria-label", "Abrir menú");
-    });
-  });
-}
-
-const year = document.querySelector("#year");
-if (year) year.textContent = new Date().getFullYear();
+const welcome=document.getElementById("welcome");
+const reveal=document.getElementById("revealScreen");
+const canvas=document.getElementById("heartCanvas");
+const ctx=canvas.getContext("2d");
+const caption=document.querySelector(".heart-caption");
+let width=0,height=0,particles=[],started=false,formedAt=0,raf=0;
+const TAU=Math.PI*2;
+function resize(){const rect=canvas.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,2);width=rect.width;height=rect.height;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);makeParticles()}
+function heartPoint(t){const x=16*Math.pow(Math.sin(t),3);const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);return{x:x/18,y:-y/18}}
+function makeParticles(){particles=[];const count=Math.max(700,Math.min(1500,Math.floor(width*height/220)));for(let i=0;i<count;i++){const t=Math.random()*TAU;const edge=heartPoint(t);const fill=Math.sqrt(Math.random())*.98;const targetX=edge.x*fill;const targetY=edge.y*fill;const targetZ=(Math.random()-.5)*.48;const a=Math.random()*TAU;const r=150+Math.random()*250;particles.push({x:Math.cos(a)*r,y:Math.sin(a)*r,z:(Math.random()-.5)*400,tx:targetX,ty:targetY,tz:targetZ,size:Math.random()*1.5+.55,phase:Math.random()*TAU,word:i%3===0?"Daniela":"Daniela",alpha:.35+Math.random()*.65})}}
+function project(p,rot,scale){const x=p.x*Math.cos(rot)-p.z*Math.sin(rot);const z=p.x*Math.sin(rot)+p.z*Math.cos(rot);const perspective=480/(480+z*scale);return{x:width/2+x*scale*perspective,y:height*.51+p.y*scale*perspective,z, s:perspective}}
+function draw(now){if(!started)return;const elapsed=(now-formedAt)/1000;const progress=Math.min(1,Math.max(0,elapsed/3.4));const eased=1-Math.pow(1-progress,3);const beat=1+.045*Math.pow((Math.sin(elapsed*TAU*1.05)+1)/2,5);const rot=Math.sin(elapsed*.25)*.13;ctx.clearRect(0,0,width,height);const scale=Math.min(width/390,height/360)*1.28*beat;const items=particles.map(p=>{const drift=Math.sin(elapsed*1.1+p.phase)*4;const target={x:p.tx*150,y:p.ty*150,z:p.tz*150};const start={x:p.x,y:p.y,z:p.z};const mix=(a,b)=>a+(b-a)*eased;const q={x:mix(start.x,target.x),y:mix(start.y,target.y)+drift,z:mix(start.z,target.z)};return{p,q,screen:project(q,rot,scale)}}).sort((a,b)=>b.screen.z-a.screen.z);
+for(const item of items){const {p,screen}=item;const depth=(screen.z+100)/260;const alpha=Math.max(.12,Math.min(1,p.alpha*(.55+depth*.45)));const size=Math.max(5,Math.min(13,8*screen.s));ctx.save();ctx.globalAlpha=alpha;ctx.font=`italic ${size}px Georgia,serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowBlur=12;ctx.shadowColor="#e86bff";ctx.fillStyle=screen.z>0?"#ffd9ff":"#c66bfa";ctx.fillText("Daniela",screen.x,screen.y);ctx.restore()}
+if(progress>.9)caption.classList.add("visible");raf=requestAnimationFrame(draw)}
+function start(){if(started)return;started=true;welcome.classList.add("leaving");reveal.classList.add("active");reveal.setAttribute("aria-hidden","false");setTimeout(()=>{welcome.style.display="none";resize();formedAt=performance.now();raf=requestAnimationFrame(draw)},520)}
+document.getElementById("startButton").addEventListener("click",start);
+document.getElementById("replayButton").addEventListener("click",()=>{cancelAnimationFrame(raf);caption.classList.remove("visible");particles.forEach(p=>{const a=Math.random()*TAU,r=150+Math.random()*250;p.x=Math.cos(a)*r;p.y=Math.sin(a)*r;p.z=(Math.random()-.5)*400});formedAt=performance.now();raf=requestAnimationFrame(draw)});
+window.addEventListener("resize",()=>{if(started)resize()});
+const field=document.querySelector(".petal-field");for(let i=0;i<22;i++){const el=document.createElement("span");el.textContent=i%2?"♡":"✧";el.style.left=(Math.random()*100)+"%";el.style.animationDelay=(-Math.random()*18)+"s";el.style.animationDuration=(12+Math.random()*15)+"s";field.appendChild(el)}
