@@ -1,77 +1,8 @@
 <!doctype html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f3ed">
-  <meta name="description" content="Una pequeña historia hecha con amor para Daniela.">
-  <title>Para Daniela — Nuestra historia</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="grain"></div>
-  <header class="site-header"><a class="brand" href="#inicio">D<span>♡</span></a><span class="header-note">UN PEQUEÑO UNIVERSO PARA TI</span><a class="nav-link" href="#historia">Nuestra historia <span>↗</span></a></header>
-  <main>
-    <section class="hero" id="inicio">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> PARA ALGUIEN MUY ESPECIAL</p>
-        <h1>Hay historias<br>que se sienten<br><em>como hogar.</em></h1>
-        <p class="hero-sub">Y esta es una pequeña forma de contarte lo bonito que es tenerte en mi vida.</p>
-        <a class="primary-btn" href="#historia">Comenzar nuestra historia <span>↗</span></a>
-        <div class="hero-signature">Hecho con cariño, para Daniela <span>♡</span></div>
-      </div>
-      <div class="hero-art" aria-label="Ilustración floral romántica">
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-        <div class="art-card"><div class="art-kicker">A LITTLE LOVE NOTE</div><div class="art-flower">✿</div><div class="art-script">Daniela</div><div class="art-bottom">Eres mi parte favorita de lo inesperado.</div></div>
-        <span class="float-heart heart-a">♡</span><span class="float-heart heart-b">✧</span><span class="float-heart heart-c">♥</span>
-      </div>
-      <div class="hero-bottom"><span>DESLIZA PARA DESCUBRIR</span><span class="scroll-line"></span><span>01 — 15</span></div>
-    </section>
-
-    <section class="intro-section section-pad" id="historia">
-      <p class="eyebrow centered"><span></span> CADA DETALLE CUENTA <span></span></p>
-      <h2>Quince pequeños capítulos,<br><em>un sentimiento enorme.</em></h2>
-      <p class="section-lead">No hace falta que una historia sea perfecta para ser especial. A veces basta con esos instantes que se quedan contigo.</p>
-      <div class="chapter-layout">
-        <div class="chapter-aside"><div class="aside-number" id="asideNumber">01</div><div class="aside-rule"></div><p id="asideHint">Una historia empieza<br>con algo inesperado.</p><span>CAPÍTULO DE NUESTRA HISTORIA</span></div>
-        <div class="chapter-list" id="chapterList" aria-label="Capítulos de nuestra historia"></div>
-      </div>
-    </section>
-
-    <section class="reasons-section section-pad">
-      <div class="section-top"><div><p class="eyebrow"><span></span> CINCO COSAS, ENTRE TANTAS</p><h2>Pequeñas razones<br><em>para sonreír.</em></h2></div><p class="section-lead">Toca cada tarjeta. Hay palabras que merecen descubrirse poco a poco.</p></div>
-      <div class="reason-grid" id="reasonGrid"></div>
-    </section>
-
-    <section class="quiz-section section-pad">
-      <div class="quiz-deco">♡</div><p class="eyebrow centered"><span></span> UN JUEGO ENTRE NOSOTROS <span></span></p>
-      <h2>¿Cuánto recuerdas<br><em>de nuestra historia?</em></h2>
-      <p class="section-lead">Unas preguntitas para jugar. Puedes personalizarlas con sus recuerdos reales.</p>
-      <div class="quiz-card" id="quizCard"><div class="quiz-meta"><span id="quizCount">PREGUNTA 01 / 03</span><span id="quizScore">0 PUNTOS</span></div><div class="quiz-progress"><i id="quizProgress"></i></div><h3 id="quizQuestion"></h3><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p><button class="text-btn" id="nextQuestion" disabled>Siguiente pregunta ↗</button></div>
-    </section>
-
-    <section class="gallery-section section-pad">
-      <div class="gallery-heading"><div><p class="eyebrow"><span></span> INSTANTES QUE QUIERO GUARDAR</p><h2>Un álbum de<br><em>nuestros momentos.</em></h2></div><p class="section-lead">Este espacio espera sus fotos favoritas. Cambia las imágenes de ejemplo por recuerdos de ustedes.</p></div>
-      <div class="gallery-grid">
-        <figure class="gallery-item tall"><div class="photo-placeholder"><span>✿</span><small>FOTO 01</small></div><figcaption>Un recuerdo para volver</figcaption></figure>
-        <figure class="gallery-item"><div class="photo-placeholder lavender"><span>♡</span><small>FOTO 02</small></div><figcaption>De esos días bonitos</figcaption></figure>
-        <figure class="gallery-item"><div class="photo-placeholder rose"><span>✧</span><small>FOTO 03</small></div><figcaption>Una sonrisa que guardo</figcaption></figure>
-        <figure class="gallery-item"><div class="photo-placeholder sand"><span>❀</span><small>FOTO 04</small></div><figcaption>Pequeños grandes momentos</figcaption></figure>
-        <figure class="gallery-item"><div class="photo-placeholder mauve"><span>♡</span><small>FOTO 05</small></div><figcaption>Otro capítulo favorito</figcaption></figure>
-        <figure class="gallery-item"><div class="photo-placeholder dusk"><span>✿</span><small>FOTO 06</small></div><figcaption>Y los que nos faltan</figcaption></figure>
-      </div>
-    </section>
-
-    <section class="letter-section section-pad">
-      <div class="letter-wrap"><div class="letter-seal">D<span>♡</span></div><p class="eyebrow centered">ALGO QUE QUERÍA DECIRTE</p><h2>Hay palabras que<br><em>se guardan en cartas.</em></h2><p class="section-lead">Y esta es una de ellas.</p><button class="primary-btn" id="openLetter">Abrir mi carta <span>♡</span></button>
-        <article class="letter-paper" id="letterPaper" aria-hidden="true"><div class="letter-top">PARA DANIELA <span>♡</span></div><h3>Hola, bonita.</h3><p>Quería hacer algo diferente para recordarte lo importante que eres. A veces no encuentro la manera exacta de decir todo lo que siento, pero eso no significa que no haya mucho que quisiera contarte.</p><p>Me gusta saber que existes, que puedo compartir contigo momentos simples y que, entre tantas cosas que pasan, hay personas que hacen que los días se sientan un poquito más bonitos.</p><p>Ojalá esta página te saque una sonrisa. La hice pensando en ti, en lo especial que eres y en todos esos pequeños momentos que todavía nos quedan por vivir.</p><p>Gracias por ser tú. No olvides lo mucho que vales y lo bonito que es tenerte cerca.</p><p class="letter-sign">Con mucho amor,<br><em>para Daniela.</em> <span>♡</span></p><button class="text-btn" id="closeLetter">Cerrar carta ↑</button></article>
-      </div>
-    </section>
-  </main>
-  <footer><a class="brand" href="#inicio">D<span>♡</span></a><p>Hecho con amor, para Daniela.</p><span>FIN… O QUIZÁ UN NUEVO COMIENZO ✧</span></footer>
-  <script src="script.js"></script>
-</body>
-</html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#160d35"><meta name="description" content="Una historia hecha con amor para Danielita."><title>Danielita 💗 Nuestra historia</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body><div class="stars"></div><header class="site-header"><a class="brand" href="#inicio">D<span>♡</span></a><span class="header-note">HECHO PARA TI CON MUCHO AMOR</span><a class="nav-link" href="#historia">Nuestra historia <span>♡</span></a></header><main>
+<section class="hero" id="inicio"><div class="hero-copy"><p class="eyebrow">✦ PARA MI DANIELITA ✦</p><h1>Mi persona<br>favorita eres<br><em>túuuu 💗</em></h1><p class="hero-sub">Un rinconcito de internet que hice pensando en ti, para recordarte lo muchísimo que te amo.</p><a class="primary-btn" href="#historia">Descubre nuestra historia <span>♡</span></a><div class="hero-signature">Con amor, de alguien que te adora <span>💜</span></div></div><div class="hero-art"><div class="art-glow"></div><div class="art-card"><div class="art-kicker">MI NIÑA BONITA</div><div class="art-flower">🌹</div><div class="art-script">Danielita</div><div class="art-bottom">Tú haces bonito mi mundo.</div></div><span class="float-heart heart-a">💗</span><span class="float-heart heart-b">✨</span><span class="float-heart heart-c">🌷</span><span class="float-heart heart-d">💜</span></div><div class="hero-bottom">DESLIZA, HAY ALGO BONITO PARA TI <span>↓</span></div></section>
+<section class="intro-section section-pad" id="historia"><p class="eyebrow centered">🌷 NUESTRA HISTORIA 🌷</p><h2>Cinco momentos,<br><em>un amor muy bonito.</em></h2><p class="section-lead">Desde que te conocí hasta todo lo que todavía nos falta vivir. 💕</p><div class="chapter-layout"><div class="chapter-aside"><div class="aside-number" id="asideNumber">01</div><div class="aside-rule"></div><p id="asideHint">Una historia<br>que empezó en primaria.</p><span>TOCA LAS TARJETAS ♡</span></div><div class="chapter-list" id="chapterList" aria-label="Cinco momentos de nuestra historia"></div></div></section>
+<section class="reasons-section section-pad"><p class="eyebrow">💞 CINCO COSITAS QUE AMO DE TI</p><h2>5 razones por las que<br><em>te amo tanto.</em></h2><p class="section-lead">Toca cada corazoncito para descubrirlo. 🥰</p><div class="reason-grid" id="reasonGrid"></div></section>
+<section class="quiz-section section-pad"><div class="quiz-deco">💗</div><p class="eyebrow centered">UN JUEGUITO PARA TI</p><h2>¿Cuánto sabes<br><em>de nuestro amor?</em></h2><p class="section-lead">A ver cuántas puedes acertar, Danielita. 😚</p><div class="quiz-card" id="quizCard"><div class="quiz-meta"><span id="quizCount">PREGUNTA 01 / 03</span><span id="quizScore">0 PUNTOS</span></div><div class="quiz-progress"><i id="quizProgress"></i></div><h3 id="quizQuestion"></h3><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p><button class="text-btn" id="nextQuestion" disabled>Siguiente ↗</button></div></section>
+<section class="letter-section section-pad"><div class="letter-wrap"><div class="letter-seal">💌</div><p class="eyebrow centered">UNA CARTITA PARA TI</p><h2>Abre esto cuando<br><em>quieras sonreír. 💗</em></h2><p class="section-lead">Hay algo que quiero decirte con todo mi corazón.</p><button class="primary-btn" id="openLetter">Abrir mi carta <span>💌</span></button><article class="letter-paper" id="letterPaper" aria-hidden="true"><div class="letter-top">PARA MI DANIELITA <span>💗</span></div><h3>Hola Danielita,</h3><p>cómo estás, yo espero que bien y más hermosa que antes mi vida, te quería decir lo mucho que te amo aunque no sepa demostrarlo muy bien, recuerdo aquellos momentos tan divertidos de nosotros en la primaria y también el momento en que dejé de hablarte aunque no de amarte, no te confundas mija, quiero prometerte que esta vez será diferente y que puedas sentir que te amo de verdad y que te aprecio muchísimo💕.</p><p>Con solo estos últimos días del año hiciste que mi 2026 valiera la pena❤️.</p><p class="letter-sign">Con mucho amor,<br><em>para Daniela. 💗</em></p><button class="text-btn" id="closeLetter">Cerrar cartita ↑</button></article></div></section></main><footer><a class="brand" href="#inicio">D<span>♡</span></a><p>Te amo, Danielita. 💗</p><span>HECHO CON MUCHÍSIMO CARIÑO ✨</span></footer><script src="script.js"></script></body></html>
