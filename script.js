@@ -70,8 +70,8 @@
         x0: Math.cos(angle) * distance,
         y0: Math.sin(angle) * distance * .78,
         z0: (Math.random() - .5) * 260,
-        tx: edge.x * fill * 158,
-        ty: edge.y * fill * 150,
+        tx: edge.x * fill * 150,
+        ty: edge.y * fill * 190,
         tz: (Math.random() - .5) * 78 * depth,
         phase: Math.random() * TAU,
         angle,
@@ -113,7 +113,7 @@
     ctx.beginPath();
     for (let i = 0; i <= 96; i++) {
       const point = heartPoint((i / 96) * TAU);
-      const x = point.x * 158, y = point.y * 150, z = 0;
+      const x = point.x * 150, y = point.y * 190, z = 0;
       const rx = x * cy - z * sy;
       const rz = x * sy + z * cy;
       const ry = y * cx - rz * sx;
