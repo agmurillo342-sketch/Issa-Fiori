@@ -6,3 +6,27 @@ main{min-height:100svh;position:relative}.welcome,.reveal-screen{min-height:100s
 @keyframes sway{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(12px) rotate(8deg)}}@keyframes auraBeat{0%,100%{transform:scale(.88);opacity:.16}50%{transform:scale(1.13);opacity:.34}}
 @media(max-width:600px){.welcome{padding:28px 18px}.top-note{font-size:8px;letter-spacing:.2em}.flower-left{font-size:135px;left:-55px;top:13%}.flower-right{font-size:125px;right:-45px;bottom:8%}.intro{font-size:15px}.heart-stage{width:100vw;height:54vh;min-height:290px}.reveal-heading .eyebrow{font-size:8px;letter-spacing:.18em}.final-line{font-size:15px}.small-note{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+/* Fluid motion and mobile-first canvas presentation */
+.petal-field span{filter:none;text-shadow:0 0 9px #d45cff,0 0 18px #a33cdb;will-change:transform,opacity}
+.flower{will-change:transform;animation:flowerFloat 11s ease-in-out infinite}
+.flower-right{animation-delay:-5s}
+@keyframes flowerFloat{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -16px;rotate:4deg}}
+.start-button{animation:buttonGlow 3.2s ease-in-out infinite}
+@keyframes buttonGlow{0%,100%{box-shadow:0 0 18px #b44bdf44,inset 0 1px #ffffff45}50%{box-shadow:0 0 32px #ce64ff88,inset 0 1px #ffffff70}}
+.reveal-screen{gap:0; padding-top:26px;padding-bottom:24px}
+.heart-stage{width:min(94vw,640px);height:min(64svh,560px);min-height:320px}
+.heart-stage canvas{width:100%;height:100%;touch-action:pan-y}
+.heart-aura{width:68%;filter:blur(62px);will-change:transform,opacity}
+.reveal-heading h2{text-shadow:0 0 24px #d76cff55}
+.final-line{margin-top:0}
+@media(max-width:600px){
+  .heart-stage{width:min(97vw,480px);height:min(57svh,490px);min-height:300px}
+  .heart-aura{filter:blur(48px)}
+  .reveal-screen{padding:20px 12px 22px}
+  .reveal-heading h2{font-size:31px}
+  .final-line{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .flower,.start-button{animation:none}
+  .petal-field span{animation-duration:30s}
+}
