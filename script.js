@@ -1,3 +1,30 @@
+// Introducción: rosa dibujada en tiempo real con partículas (sin video externo).
+(function roseParticleIntro(){
+ const overlay=document.getElementById("roseIntro"),canvas=document.getElementById("roseCanvas"),skip=document.getElementById("skipRose");
+ if(!overlay||!canvas)return;
+ const ctx=canvas.getContext("2d");if(!ctx){overlay.remove();return;}
+ let w=0,h=0,dpr=1,raf=0,started=performance.now(),done=false,particles=[];
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function resize(){w=window.innerWidth;h=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);build();}
+ function addEllipse(cx,cy,rx,ry,angle,count,color,delayBase){const ca=Math.cos(angle),sa=Math.sin(angle);for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random()),x=Math.cos(a)*rx*r,y=Math.sin(a)*ry*r;particles.push({x:cx+x*ca-y*sa,y:cy+x*sa+y*ca,color,size:.65+Math.random()*1.65,delay:delayBase+Math.random()*850,seed:Math.random()*Math.PI*2});}}
+ function build(){particles=[];const s=Math.min(w/390,h/700,1.22),cx=w/2,cy=h*.43,petalColors=["#ff3e9b","#f52b88","#ff6bb6","#c91d70","#ff8ac8"];
+ // Pétalos exteriores e interiores: elipses superpuestas para formar una rosa abierta.
+ for(let ring=0;ring<4;ring++){const n=ring===0?9:ring===1?8:ring===2?7:5,rad=(ring===0?62:ring===1?43:ring===2?25:12)*s,rx=(ring===0?38:ring===1?30:ring===2?22:13)*s,ry=(ring===0?19:ring===1?17:ring===2?14:10)*s;for(let i=0;i<n;i++){const a=i*Math.PI*2/n+ring*.34;addEllipse(cx+Math.cos(a)*rad*s*.55,cy+Math.sin(a)*rad*s*.48,rx,ry,a,ring===0?115:90,petalColors[(i+ring)%petalColors.length],ring*300);}}
+ addEllipse(cx,cy,11*s,8*s,0,90,"#ffb2d9",700);
+ // Tallo y hojas con partículas verdes.
+ for(let i=0;i<180;i++){const t=Math.random(),x=cx+Math.sin(t*1.1)*9*s,y=cy+75*s+t*185*s;particles.push({x,y,color:i%3?"#078b58":"#39c982",size:.8+Math.random()*1.6,delay:1500+Math.random()*1100,seed:Math.random()*6});}
+ for(const side of [-1,1]){for(let i=0;i<150;i++){const t=Math.random(),along=t*105*s,wide=Math.sin(t*Math.PI)*43*s*(Math.random()*.8+.2);particles.push({x:cx+side*(along+wide*.3),y:cy+125*s+along*.56-wide*.55,color:i%3?"#087b4d":"#2fbd78",size:.7+Math.random()*1.5,delay:1800+Math.random()*1100,seed:Math.random()*6});}}
+ // Partículas de entrada que convergen hacia la silueta.
+ particles.forEach(p=>{p.sx=Math.random()*w;p.sy=Math.random()*h;p.start=Math.random()*450;});
+ }
+ function finish(){if(done)return;done=true;cancelAnimationFrame(raf);overlay.classList.add("is-leaving");setTimeout(()=>overlay.remove(),950);}
+ function frame(now){if(done)return;const elapsed=now-started;ctx.clearRect(0,0,w,h);const progress=Math.min(1,Math.max(0,(elapsed-350)/3600));
+ for(const p of particles){const t=Math.max(0,Math.min(1,(elapsed-p.delay-p.start)/1450));const ease=t*t*(3-2*t);const x=p.sx+(p.x-p.sx)*ease,y=p.sy+(p.y-p.sy)*ease;const flicker=.68+.32*Math.sin(now*.004+p.seed);ctx.globalAlpha=Math.max(0,Math.min(1,t*1.8))*flicker;ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=4;ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();}
+ ctx.globalAlpha=1;ctx.shadowBlur=0;if(elapsed>7200)finish();else raf=requestAnimationFrame(frame);
+ }
+ function start(){if(reduced){setTimeout(finish,900);return;}resize();raf=requestAnimationFrame(frame);}
+ skip?.addEventListener("click",finish);window.addEventListener("resize",resize,{passive:true});start();
+})();
 (() => {
 "use strict";
 const chapters = [
