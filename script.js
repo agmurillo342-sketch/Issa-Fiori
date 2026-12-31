@@ -104,3 +104,31 @@ const revealTargets=document.querySelectorAll(".hero-copy,.hero-art,.intro-secti
 if("IntersectionObserver" in window&&!reduceMotion){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("in-view");observer.unobserve(entry.target);}}),{threshold:.12,rootMargin:"0px 0px -35px 0px"});revealTargets.forEach(el=>{el.classList.add("will-reveal");observer.observe(el);});}else revealTargets.forEach(el=>el.classList.add("in-view"));
 document.addEventListener("click",e=>{if(reduceMotion||e.target.closest("button,a,textarea"))return;const heart=document.createElement("span");heart.className="tap-heart";heart.textContent=["💗","💕","✨"][Math.floor(Math.random()*3)];heart.style.left=e.clientX+"px";heart.style.top=e.clientY+"px";document.body.appendChild(heart);setTimeout(()=>heart.remove(),850);});
 })();
+/* Candado final: requiere seguir desplazando después de llegar al último tramo */
+const secretSection=document.getElementById("finalSecret"),secretLock=document.getElementById("secretLock"),secretHint=document.getElementById("secretScrollHint"),secretMeter=document.getElementById("secretMeter"),secretMessage=document.getElementById("secretMessage"),secretAnswer=document.getElementById("secretAnswer"),secretCount=document.getElementById("secretCount"),secretSend=document.getElementById("secretSend"),secretNote=document.getElementById("secretNote");
+if(secretSection&&secretLock){
+ let secretUnlocked=false;
+ const unlockDistance=230;
+ function updateSecretScroll(){
+  if(secretUnlocked)return;
+  const rect=secretSection.getBoundingClientRect();
+  const passed=Math.max(0,Math.min(unlockDistance,window.innerHeight*.78-rect.top));
+  secretMeter.style.width=(passed/unlockDistance*100)+"%";
+  if(passed>=unlockDistance){
+   secretUnlocked=true;secretLock.classList.add("unlocked");secretLock.querySelector(".lock-body").textContent="🔓";
+   secretHint.textContent="Lo desbloqueaste… esto es para ti, mi vida. 💗";
+   secretMessage.classList.add("open");secretMessage.setAttribute("aria-hidden","false");
+   setTimeout(()=>secretMessage.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"center"}),350);
+  }
+ }
+ addEventListener("scroll",updateSecretScroll,{passive:true});addEventListener("resize",updateSecretScroll,{passive:true});
+ secretAnswer.addEventListener("input",()=>{secretCount.textContent=secretAnswer.value.length+" / 1200";});
+ secretSend.addEventListener("click",()=>{
+  const answer=secretAnswer.value.trim();
+  if(!answer){secretNote.textContent="Escríbeme aunque sea unas palabritas, mi vida. 💗";secretAnswer.focus();return;}
+  const message="Antes de que termine el 2026 quería decirte esto: 💗\n\n"+answer+"\n\nCon cariño, Danielita. 💕";
+  const url="https://wa.me/523222001078?text="+encodeURIComponent(message);
+  window.open(url,"_blank","noopener,noreferrer");
+  secretNote.textContent="WhatsApp se abrió con tu mensaje. Solo falta que pulses Enviar. 💞";
+ });
+}
