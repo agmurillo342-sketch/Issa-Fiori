@@ -104,24 +104,35 @@ const revealTargets=document.querySelectorAll(".hero-copy,.hero-art,.intro-secti
 if("IntersectionObserver" in window&&!reduceMotion){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("in-view");observer.unobserve(entry.target);}}),{threshold:.12,rootMargin:"0px 0px -35px 0px"});revealTargets.forEach(el=>{el.classList.add("will-reveal");observer.observe(el);});}else revealTargets.forEach(el=>el.classList.add("in-view"));
 document.addEventListener("click",e=>{if(reduceMotion||e.target.closest("button,a,textarea"))return;const heart=document.createElement("span");heart.className="tap-heart";heart.textContent=["💗","💕","✨"][Math.floor(Math.random()*3)];heart.style.left=e.clientX+"px";heart.style.top=e.clientY+"px";document.body.appendChild(heart);setTimeout(()=>heart.remove(),850);});
 })();
-/* Candado final: requiere seguir desplazando después de llegar al último tramo */
+/* Candado final: requiere varias acciones de desplazamiento separadas */
 const secretSection=document.getElementById("finalSecret"),secretLock=document.getElementById("secretLock"),secretHint=document.getElementById("secretScrollHint"),secretMeter=document.getElementById("secretMeter"),secretMessage=document.getElementById("secretMessage"),secretAnswer=document.getElementById("secretAnswer"),secretCount=document.getElementById("secretCount"),secretSend=document.getElementById("secretSend"),secretNote=document.getElementById("secretNote");
 if(secretSection&&secretLock){
- let secretUnlocked=false;
- const unlockDistance=230;
+ let secretUnlocked=false,swipeCount=0,lastScrollY=window.scrollY,gestureOpen=false,gestureTimer=0;
+ const requiredSwipes=6,gestureGap=420;
  function updateSecretScroll(){
   if(secretUnlocked)return;
   const rect=secretSection.getBoundingClientRect();
-  const passed=Math.max(0,Math.min(unlockDistance,window.innerHeight*.78-rect.top));
-  secretMeter.style.width=(passed/unlockDistance*100)+"%";
-  if(passed>=unlockDistance){
-   secretUnlocked=true;secretLock.classList.add("unlocked");secretLock.querySelector(".lock-body").textContent="🔓";
-   secretHint.textContent="Lo desbloqueaste… esto es para ti, mi vida. 💗";
-   secretMessage.classList.add("open");secretMessage.setAttribute("aria-hidden","false");
-   setTimeout(()=>secretMessage.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"center"}),350);
+  const inside=rect.top<window.innerHeight&&rect.bottom>0;
+  const delta=window.scrollY-lastScrollY;lastScrollY=window.scrollY;
+  if(inside&&delta>2){
+   if(!gestureOpen){
+    gestureOpen=true;swipeCount=Math.min(requiredSwipes,swipeCount+1);
+    secretMeter.style.width=(swipeCount/requiredSwipes*100)+"%";
+    secretHint.textContent=swipeCount<requiredSwipes
+      ? ["Un poquito más… 💗","Vas descubriendo el secreto. 💕","Sigue, mi vida… ✨","Ya casi, no te detengas. 🥺","Un último esfuerzo, preciosa. 💞"][Math.min(swipeCount-1,4)]
+      :"El candado está a punto de abrirse… 💖";
+    if(swipeCount>=requiredSwipes){
+     secretUnlocked=true;secretLock.classList.add("unlocked");secretLock.querySelector(".lock-body").textContent="🔓";
+     secretHint.textContent="Lo desbloqueaste… esto es para ti, mi vida. 💗";
+     secretMessage.classList.add("open");secretMessage.setAttribute("aria-hidden","false");
+     setTimeout(()=>secretMessage.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"center"}),500);
+    }
+   }
+   clearTimeout(gestureTimer);
+   gestureTimer=setTimeout(()=>{gestureOpen=false;},gestureGap);
   }
  }
- addEventListener("scroll",updateSecretScroll,{passive:true});addEventListener("resize",updateSecretScroll,{passive:true});
+ addEventListener("scroll",updateSecretScroll,{passive:true});addEventListener("resize",()=>{lastScrollY=window.scrollY;},{passive:true});
  secretAnswer.addEventListener("input",()=>{secretCount.textContent=secretAnswer.value.length+" / 1200";});
  secretSend.addEventListener("click",()=>{
   const answer=secretAnswer.value.trim();
